@@ -1,173 +1,287 @@
-# Module Lab: Building Full CRUD RESTful APIs with Flask
+# Introduction
 
-## Learning Goals
+This project is a Full CRUD RESTful API built with Flask and Python for managing events.
 
-- Implement RESTful API endpoints using Flask.
-- Handle HTTP POST, PATCH, and DELETE methods to manage resource data.
-- Accept and process JSON input using `request.get_json()`.
-- Simulate persistent data using in-memory Python objects.
-- Follow RESTful route conventions and return structured JSON responses.
+The API allows users to:
 
-## Introduction
-
-In this lab, you will build a **Full CRUD API** to manage a list of events. The API will allow users to:
-
-- Create new events using `POST`
-- Update existing events using `PATCH`
+- Create events using `POST`
+- View events using `GET`
+- Update events using `PATCH`
 - Delete events using `DELETE`
 
-You’ll simulate database-like behavior with in-memory Python class objects and respond to all client requests with properly formatted JSON and appropriate status codes.
+The project uses an in-memory list of Python objects to simulate database behavior while following RESTful API conventions.
 
-This lab reinforces essential backend development skills including route design, data mutation, error handling, and RESTful conventions.
+---
 
-## Setup Instructions
+# Setup Instructions
 
-### Fork and Clone the Repository
-
-1. Go to the provided GitHub repository link.
-2. Fork the repository to your GitHub account.
-3. Clone the forked repository to your local machine:
+## Fork and Clone the Repository
 
 ```bash
-git clone <repo-url>
+git clone <https://github.com/learn-co-curriculum/course-8-module-5-flask-full-crud-api-lab>
 cd course-8-module-5-flask-full-crud-api-lab
 ```
 
-### Install Dependencies
+---
 
-Ensure Python is installed:
+# Install Dependencies
 
-```bash
-python --version
-```
-
-Install Flask and dependencies using pipenv:
+Using pipenv:
 
 ```bash
 pipenv install
 pipenv shell
 ```
 
-Or with pip:
+Or using pip:
 
 ```bash
 pip install flask
 ```
 
-## Tasks
-
-### Task 1: Define the Problem
-
-You’re building a basic event management API. It should:
-
-- Accept event creation via `POST /events`
-- Allow updating event titles via `PATCH /events/<id>`
-- Delete events using `DELETE /events/<id>`
-- Respond with structured JSON and appropriate HTTP status codes
-
 ---
 
-### Task 2: Determine the Design
-
-The Flask API should be structured as follows:
-
-- Use `@app.route()` with correct HTTP method decorators
-- Accept input using `request.get_json()`
-- Represent data using a custom `Event` class
-- Store events in an in-memory list
-- Use `jsonify()` for consistent JSON responses
-
----
-
-### Task 3: Develop the Code
-
-Create `app.py` and start with the following structure:
-
-```python
-from flask import Flask, jsonify, request
-
-app = Flask(__name__)
-
-# Event class
-class Event:
-    def __init__(self, id, title):
-        self.id = id
-        self.title = title
-
-    def to_dict(self):
-        return {"id": self.id, "title": self.title}
-
-# In-memory data store
-events = [
-    Event(1, "Tech Meetup"),
-    Event(2, "Python Workshop")
-]
-
-# TODO: POST /events - Create a new event from JSON input
-# TODO: PATCH /events/<id> - Update the title of an event
-# TODO: DELETE /events/<id> - Remove an event from the list
-
-if __name__ == "__main__":
-    app.run(debug=True)
-```
-
----
-
-### Task 4: Test the API
-
-Start the Flask development server:
+# Run the Application
 
 ```bash
 python app.py
 ```
 
-Test your endpoints using Postman or curl:
+The server will run at:
 
-- `POST http://localhost:5000/events`
-  - Body: `{ "title": "Hackathon" }`
-- `PATCH http://localhost:5000/events/1`
-  - Body: `{ "title": "Hackathon 2025" }`
-- `DELETE http://localhost:5000/events/2`
+```plaintext
+http://127.0.0.1:5000
+```
 
 ---
 
-## Best Practices
+# API Routes
 
-- Use RESTful nouns in routes (e.g., `/events`)
-- Validate incoming JSON and handle missing keys gracefully
-- Use helper functions to reduce code repetition
-- Return:
-  - `201 Created` for successful POST
-  - `200 OK` or `204 No Content` for PATCH and DELETE
-  - `404 Not Found` if a resource doesn't exist
-- Include inline comments to explain logic
+## GET /events
+
+Returns all events.
+
+### Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Tech Meetup"
+  },
+  {
+    "id": 2,
+    "title": "Python Workshop"
+  }
+]
+```
+
+Status Code:
+
+```plaintext
+200 OK
+```
 
 ---
 
-## Considerations
+## POST /events
 
-**1. Input Validation**
-- Ensure the `title` field is provided.
-- Return a `400 Bad Request` if missing.
+Creates a new event.
 
-**2. Event Not Found**
-- Return `404 Not Found` with a clear message when the event ID doesn't exist.
+### Request Body
 
-**3. Reusable Logic**
-- Consider writing a helper function to look up events by ID.
+```json
+{
+  "title": "Hackathon"
+}
+```
 
-**4. Scalability**
-- While using a single file works here, separate concerns into modules as your API grows.
+### Example Response
+
+```json
+{
+  "id": 3,
+  "title": "Hackathon"
+}
+```
+
+Status Code:
+
+```plaintext
+201 Created
+```
 
 ---
 
-## Conclusion
+## PATCH /events/<id>
 
-After completing this lab, you will:
+Updates an existing event title.
 
-✅ Know how to handle incoming JSON with Flask  
-✅ Build routes that implement full CRUD behavior  
-✅ Simulate persistent resource changes in memory  
-✅ Return proper HTTP status codes and structured responses  
+### Request Body
 
-This is a critical step in your backend developer journey. Next up: persistent databases!
+```json
+{
+  "title": "Hackathon 2025"
+}
+```
+
+### Example Response
+
+```json
+{
+  "id": 1,
+  "title": "Hackathon 2025"
+}
+```
+
+Status Code:
+
+```plaintext
+200 OK
+```
+
+---
+
+## DELETE /events/<id>
+
+Deletes an event from the list.
+
+### Example Response
+
+```json
+{
+  "message": "Event deleted"
+}
+```
+
+Status Code:
+
+```plaintext
+200 OK
+```
+
+---
+
+# Error Handling
+
+## Missing Title
+
+If the request body is missing the `title` field:
+
+```json
+{
+  "error": "Title is required"
+}
+```
+
+Status Code:
+
+```plaintext
+400 Bad Request
+```
+
+---
+
+## Event Not Found
+
+If an event ID does not exist:
+
+```json
+{
+  "error": "Event not found"
+}
+```
+
+Status Code:
+
+```plaintext
+404 Not Found
+```
+
+---
+
+# Best Practices Used
+
+- RESTful route naming (`/events`)
+- JSON request and response formatting
+- Input validation using `request.get_json()`
+- Proper HTTP status codes
+- Reusable and readable code structure
+- Inline comments for clarity
+
+---
+
+# Testing the API
+
+You can test the API using:
+
+- Postman
+- curl
+- Browser
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:5000/events \
+-H "Content-Type: application/json" \
+-d '{"title":"Hackathon"}'
+```
+
+---
+
+# Future Improvements
+
+Possible future enhancements include:
+
+- Database integration with SQLAlchemy
+- Persistent storage
+- Authentication
+- Flask Blueprints
+- Better project structure for scalability
+
+---
+
+# Conclusion
+
+This project demonstrates how to build a RESTful Flask API that supports full CRUD operations while handling JSON data and HTTP status codes correctly.
+
+The project reinforces backend development concepts such as:
+
+- Route handling
+- Data mutation
+- Error handling
+- API design
+- RESTful conventions
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
